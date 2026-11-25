@@ -54,7 +54,7 @@ class GalleryAPITest(APITestCase):
             for method, url in [("post", self.list_url), ("put", self.detail_url),
                                 ("patch", self.detail_url), ("delete", self.detail_url)]:
                 with self.subTest(user=user, method=method):
-                    self.assertEqual(getattr(self.client, method)(url, self.payload, format="json").status_code, 403)
+                    self.assertEqual(getattr(self.client, method)(url, self.payload, format="json").status_code, 401 if user is None else 403)
         self.assertEqual(GalleryItem.objects.count(), 1)
 
     def test_owner_create_update_delete(self):
@@ -84,7 +84,7 @@ class GalleryAPITest(APITestCase):
         self.assertEqual(response.data["caption"], "caption")
 
     def test_star_uses_session_user_and_computed_fields_read_only(self):
-        self.assertEqual(self.client.post(self.star_url).status_code, 403)
+        self.assertEqual(self.client.post(self.star_url).status_code, 401)
         for user in (self.visitor, self.editor):
             self.client.force_authenticate(user)
             response = self.client.post(self.star_url, {"user_id": self.owner.pk}, format="json")

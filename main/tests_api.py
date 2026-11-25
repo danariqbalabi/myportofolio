@@ -41,7 +41,7 @@ class ProjectAPITest(APITestCase):
                                       ("put", self.detail_url, self.payload),
                                       ("delete", self.detail_url, {})]:
                 with self.subTest(user=user, method=method):
-                    self.assertEqual(getattr(self.client, method)(url, data, format="json").status_code, 403)
+                    self.assertEqual(getattr(self.client, method)(url, data, format="json").status_code, 401 if user is None else 403)
         self.assertEqual(Project.objects.count(), 1)
         self.project.refresh_from_db()
         self.assertEqual(self.project.title, "Portfolio")
@@ -75,7 +75,7 @@ class ProjectAPITest(APITestCase):
         self.assertFalse(Project.objects.filter(pk=self.project.pk).exists())
 
     def test_star_requires_login_and_toggles(self):
-        self.assertEqual(self.client.post(self.star_url).status_code, 403)
+        self.assertEqual(self.client.post(self.star_url).status_code, 401)
         self.client.force_authenticate(self.visitor)
         response = self.client.post(self.star_url, {"user_id": self.owner.pk}, format="json")
         self.assertTrue(response.data["is_starred"])
